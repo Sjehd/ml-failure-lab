@@ -26,15 +26,11 @@ def test_device_bootstrap_keeps_every_reading_for_repeated_device_draws():
     draw_counts = Counter(sampled_device_ids)
     actual_counts = Counter(row.device_id for row in resampled_rows)
     assert actual_counts == {
-        device_id: source_counts[device_id] * draws
-        for device_id, draws in draw_counts.items()
+        device_id: source_counts[device_id] * draws for device_id, draws in draw_counts.items()
     }
 
     expected_readings = Counter(
-        row
-        for device_id in sampled_device_ids
-        for row in rows
-        if row.device_id == device_id
+        row for device_id in sampled_device_ids for row in rows if row.device_id == device_id
     )
     actual_readings = Counter(resampled_rows)
     assert actual_readings == expected_readings

@@ -34,18 +34,15 @@ def _row_resample(rows: list[Reading], rng: np.random.Generator) -> list[Reading
 
 
 def _device_resample(
-    rows: list[Reading], rng: np.random.Generator,
+    rows: list[Reading],
+    rng: np.random.Generator,
 ) -> tuple[list[str], list[Reading]]:
     device_ids = sorted({row.device_id for row in rows})
     sampled_device_ids = [
-        str(device_id)
-        for device_id in rng.choice(device_ids, size=len(device_ids), replace=True)
+        str(device_id) for device_id in rng.choice(device_ids, size=len(device_ids), replace=True)
     ]
     resampled_rows = [
-        row
-        for device_id in sampled_device_ids
-        for row in rows
-        if row.device_id == device_id
+        row for device_id in sampled_device_ids for row in rows if row.device_id == device_id
     ]
     return sampled_device_ids, resampled_rows
 
@@ -56,7 +53,8 @@ def row_bootstrap(rows: list[Reading], seed: int = 42) -> list[Reading]:
 
 
 def device_bootstrap(
-    rows: list[Reading], seed: int = 42,
+    rows: list[Reading],
+    seed: int = 42,
 ) -> tuple[list[str], list[Reading]]:
     """Resample device IDs with replacement and carry every reading along."""
     return _device_resample(rows, np.random.default_rng(seed))
@@ -76,10 +74,7 @@ def require_device_resampling(
         raise ValueError("Every sampled device ID must exist in the source readings.")
 
     expected = Counter(
-        row
-        for device_id in sampled_device_ids
-        for row in source_rows
-        if row.device_id == device_id
+        row for device_id in sampled_device_ids for row in source_rows if row.device_id == device_id
     )
     actual = Counter(resampled_rows)
     if actual != expected:
